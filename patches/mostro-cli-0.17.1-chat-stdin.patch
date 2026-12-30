@@ -1,0 +1,1578 @@
+diff --git a/docs/schemas/discovery-v1.json b/docs/schemas/discovery-v1.json
+index 5984b55..eba011c 100644
+--- a/docs/schemas/discovery-v1.json
++++ b/docs/schemas/discovery-v1.json
+@@ -3820,6 +3820,661 @@
+       "output_schema": null,
+       "required_configuration": null
+     },
++    {
++      "name": "node.info",
++      "cli_path": [
++        "node",
++        "info"
++      ],
++      "output_modes": [
++        "human",
++        "json"
++      ],
++      "input_schema": {
++        "$schema": "https://json-schema.org/draft/2020-12/schema",
++        "additionalProperties": false,
++        "properties": {},
++        "required": [],
++        "type": "object"
++      },
++      "output_schema": {
++        "$defs": {
++          "DaemonAcceptance": {
++            "enum": [
++              "unknown",
++              "accepted",
++              "rejected",
++              "not_applicable"
++            ],
++            "type": "string"
++          },
++          "ErrorCode": {
++            "enum": [
++              "invalid_arguments",
++              "output_not_supported",
++              "configuration_missing",
++              "configuration_invalid",
++              "relay_connection_failed",
++              "relay_read_failed",
++              "read_timeout",
++              "read_limit_exceeded",
++              "internal_error"
++            ],
++            "type": "string"
++          },
++          "ErrorInfo": {
++            "properties": {
++              "code": {
++                "$ref": "#/$defs/ErrorCode"
++              },
++              "message": {
++                "type": "string"
++              }
++            },
++            "required": [
++              "code",
++              "message"
++            ],
++            "type": "object"
++          },
++          "ExecutionMeta": {
++            "description": "Execution stages and optional snapshot evidence of one outcome.",
++            "properties": {
++              "daemon_acceptance": {
++                "$ref": "#/$defs/DaemonAcceptance"
++              },
++              "persistence": {
++                "$ref": "#/$defs/Persistence"
++              },
++              "publication": {
++                "$ref": "#/$defs/Publication"
++              },
++              "snapshot": {
++                "type": "null"
++              }
++            },
++            "required": [
++              "publication",
++              "daemon_acceptance",
++              "persistence",
++              "snapshot"
++            ],
++            "type": "object"
++          },
++          "NodeInfoData": {
++            "properties": {
++              "created_at": {
++                "format": "uint64",
++                "minimum": 0,
++                "type": "integer"
++              },
++              "event_id": {
++                "type": "string"
++              },
++              "pubkey": {
++                "type": "string"
++              },
++              "tags": {
++                "additionalProperties": {
++                  "type": "string"
++                },
++                "type": "object"
++              }
++            },
++            "required": [
++              "pubkey",
++              "event_id",
++              "created_at",
++              "tags"
++            ],
++            "type": "object"
++          },
++          "Persistence": {
++            "enum": [
++              "not_attempted",
++              "applied",
++              "failed",
++              "not_applicable"
++            ],
++            "type": "string"
++          },
++          "Publication": {
++            "enum": [
++              "not_attempted",
++              "unknown",
++              "published",
++              "not_applicable"
++            ],
++            "type": "string"
++          },
++          "Warning": {
++            "properties": {
++              "code": {
++                "$ref": "#/$defs/WarningCode"
++              },
++              "message": {
++                "type": "string"
++              }
++            },
++            "required": [
++              "code",
++              "message"
++            ],
++            "type": "object"
++          },
++          "WarningCode": {
++            "enum": [
++              "invalid_event_timestamp",
++              "cleanup_incomplete"
++            ],
++            "type": "string"
++          },
++          "Warnings": {
++            "description": "Warnings of one outcome, at most one per code.",
++            "items": {
++              "$ref": "#/$defs/Warning"
++            },
++            "type": "array"
++          }
++        },
++        "$schema": "https://json-schema.org/draft/2020-12/schema",
++        "oneOf": [
++          {
++            "properties": {
++              "command": {
++                "const": "node.info"
++              },
++              "data": {
++                "$ref": "#/$defs/NodeInfoData"
++              },
++              "error": {
++                "type": "null"
++              },
++              "meta": {
++                "$ref": "#/$defs/ExecutionMeta",
++                "properties": {
++                  "daemon_acceptance": {
++                    "const": "not_applicable"
++                  },
++                  "persistence": {
++                    "const": "not_applicable"
++                  },
++                  "publication": {
++                    "const": "not_applicable"
++                  },
++                  "snapshot": {
++                    "type": "null"
++                  }
++                }
++              },
++              "status": {
++                "const": "ok"
++              }
++            },
++            "title": "success"
++          },
++          {
++            "properties": {
++              "command": {
++                "const": "node.info"
++              },
++              "data": {
++                "type": "null"
++              },
++              "error": {
++                "allOf": [
++                  {
++                    "$ref": "#/$defs/ErrorInfo"
++                  }
++                ],
++                "properties": {
++                  "code": {
++                    "enum": [
++                      "invalid_arguments",
++                      "configuration_missing",
++                      "configuration_invalid",
++                      "relay_connection_failed",
++                      "relay_read_failed",
++                      "read_timeout",
++                      "read_limit_exceeded",
++                      "internal_error"
++                    ]
++                  }
++                }
++              },
++              "meta": {
++                "$ref": "#/$defs/ExecutionMeta",
++                "properties": {
++                  "daemon_acceptance": {
++                    "const": "not_applicable"
++                  },
++                  "persistence": {
++                    "const": "not_applicable"
++                  },
++                  "publication": {
++                    "const": "not_applicable"
++                  },
++                  "snapshot": {
++                    "anyOf": [
++                      {
++                        "type": "null"
++                      },
++                      {
++                        "type": "null"
++                      }
++                    ]
++                  }
++                }
++              },
++              "status": {
++                "const": "error"
++              }
++            },
++            "title": "failure of the resolved command"
++          },
++          {
++            "properties": {
++              "command": {
++                "type": "null"
++              },
++              "data": {
++                "type": "null"
++              },
++              "error": {
++                "allOf": [
++                  {
++                    "$ref": "#/$defs/ErrorInfo"
++                  }
++                ],
++                "properties": {
++                  "code": {
++                    "const": "invalid_arguments"
++                  }
++                }
++              },
++              "meta": {
++                "$ref": "#/$defs/ExecutionMeta",
++                "properties": {
++                  "daemon_acceptance": {
++                    "const": "unknown"
++                  },
++                  "persistence": {
++                    "const": "not_attempted"
++                  },
++                  "publication": {
++                    "const": "not_attempted"
++                  },
++                  "snapshot": {
++                    "type": "null"
++                  }
++                }
++              },
++              "status": {
++                "const": "error"
++              }
++            },
++            "title": "failure before the command was resolved"
++          }
++        ],
++        "properties": {
++          "command": {
++            "type": [
++              "string",
++              "null"
++            ]
++          },
++          "meta": {
++            "$ref": "#/$defs/ExecutionMeta"
++          },
++          "schema_version": {
++            "const": "1"
++          },
++          "status": {
++            "enum": [
++              "ok",
++              "error"
++            ]
++          },
++          "warnings": {
++            "$ref": "#/$defs/Warnings"
++          }
++        },
++        "required": [
++          "schema_version",
++          "command",
++          "status",
++          "data",
++          "error",
++          "warnings",
++          "meta"
++        ],
++        "title": "node.info outcome",
++        "type": "object"
++      },
++      "required_configuration": [
++        "MOSTRO_PUBKEY",
++        "RELAYS"
++      ]
++    },
++    {
++      "name": "node.watch",
++      "cli_path": [
++        "node",
++        "watch"
++      ],
++      "output_modes": [
++        "human",
++        "json"
++      ],
++      "input_schema": {
++        "$schema": "https://json-schema.org/draft/2020-12/schema",
++        "additionalProperties": false,
++        "properties": {},
++        "required": [],
++        "type": "object"
++      },
++      "output_schema": {
++        "$defs": {
++          "DaemonAcceptance": {
++            "enum": [
++              "unknown",
++              "accepted",
++              "rejected",
++              "not_applicable"
++            ],
++            "type": "string"
++          },
++          "ErrorCode": {
++            "enum": [
++              "invalid_arguments",
++              "output_not_supported",
++              "configuration_missing",
++              "configuration_invalid",
++              "relay_connection_failed",
++              "relay_read_failed",
++              "read_timeout",
++              "read_limit_exceeded",
++              "internal_error"
++            ],
++            "type": "string"
++          },
++          "ErrorInfo": {
++            "properties": {
++              "code": {
++                "$ref": "#/$defs/ErrorCode"
++              },
++              "message": {
++                "type": "string"
++              }
++            },
++            "required": [
++              "code",
++              "message"
++            ],
++            "type": "object"
++          },
++          "ExecutionMeta": {
++            "description": "Execution stages and optional snapshot evidence of one outcome.",
++            "properties": {
++              "daemon_acceptance": {
++                "$ref": "#/$defs/DaemonAcceptance"
++              },
++              "persistence": {
++                "$ref": "#/$defs/Persistence"
++              },
++              "publication": {
++                "$ref": "#/$defs/Publication"
++              },
++              "snapshot": {
++                "type": "null"
++              }
++            },
++            "required": [
++              "publication",
++              "daemon_acceptance",
++              "persistence",
++              "snapshot"
++            ],
++            "type": "object"
++          },
++          "NodeWatchData": {
++            "properties": {
++              "changed": {
++                "type": "boolean"
++              }
++            },
++            "required": [
++              "changed"
++            ],
++            "type": "object"
++          },
++          "Persistence": {
++            "enum": [
++              "not_attempted",
++              "applied",
++              "failed",
++              "not_applicable"
++            ],
++            "type": "string"
++          },
++          "Publication": {
++            "enum": [
++              "not_attempted",
++              "unknown",
++              "published",
++              "not_applicable"
++            ],
++            "type": "string"
++          },
++          "Warning": {
++            "properties": {
++              "code": {
++                "$ref": "#/$defs/WarningCode"
++              },
++              "message": {
++                "type": "string"
++              }
++            },
++            "required": [
++              "code",
++              "message"
++            ],
++            "type": "object"
++          },
++          "WarningCode": {
++            "enum": [
++              "invalid_event_timestamp",
++              "cleanup_incomplete"
++            ],
++            "type": "string"
++          },
++          "Warnings": {
++            "description": "Warnings of one outcome, at most one per code.",
++            "items": {
++              "$ref": "#/$defs/Warning"
++            },
++            "type": "array"
++          }
++        },
++        "$schema": "https://json-schema.org/draft/2020-12/schema",
++        "oneOf": [
++          {
++            "properties": {
++              "command": {
++                "const": "node.watch"
++              },
++              "data": {
++                "$ref": "#/$defs/NodeWatchData"
++              },
++              "error": {
++                "type": "null"
++              },
++              "meta": {
++                "$ref": "#/$defs/ExecutionMeta",
++                "properties": {
++                  "daemon_acceptance": {
++                    "const": "not_applicable"
++                  },
++                  "persistence": {
++                    "const": "not_applicable"
++                  },
++                  "publication": {
++                    "const": "not_applicable"
++                  },
++                  "snapshot": {
++                    "type": "null"
++                  }
++                }
++              },
++              "status": {
++                "const": "ok"
++              }
++            },
++            "title": "success"
++          },
++          {
++            "properties": {
++              "command": {
++                "const": "node.watch"
++              },
++              "data": {
++                "type": "null"
++              },
++              "error": {
++                "allOf": [
++                  {
++                    "$ref": "#/$defs/ErrorInfo"
++                  }
++                ],
++                "properties": {
++                  "code": {
++                    "enum": [
++                      "invalid_arguments",
++                      "configuration_missing",
++                      "configuration_invalid",
++                      "relay_connection_failed",
++                      "relay_read_failed",
++                      "read_timeout",
++                      "read_limit_exceeded",
++                      "internal_error"
++                    ]
++                  }
++                }
++              },
++              "meta": {
++                "$ref": "#/$defs/ExecutionMeta",
++                "properties": {
++                  "daemon_acceptance": {
++                    "const": "not_applicable"
++                  },
++                  "persistence": {
++                    "const": "not_applicable"
++                  },
++                  "publication": {
++                    "const": "not_applicable"
++                  },
++                  "snapshot": {
++                    "anyOf": [
++                      {
++                        "type": "null"
++                      },
++                      {
++                        "type": "null"
++                      }
++                    ]
++                  }
++                }
++              },
++              "status": {
++                "const": "error"
++              }
++            },
++            "title": "failure of the resolved command"
++          },
++          {
++            "properties": {
++              "command": {
++                "type": "null"
++              },
++              "data": {
++                "type": "null"
++              },
++              "error": {
++                "allOf": [
++                  {
++                    "$ref": "#/$defs/ErrorInfo"
++                  }
++                ],
++                "properties": {
++                  "code": {
++                    "const": "invalid_arguments"
++                  }
++                }
++              },
++              "meta": {
++                "$ref": "#/$defs/ExecutionMeta",
++                "properties": {
++                  "daemon_acceptance": {
++                    "const": "unknown"
++                  },
++                  "persistence": {
++                    "const": "not_attempted"
++                  },
++                  "publication": {
++                    "const": "not_attempted"
++                  },
++                  "snapshot": {
++                    "type": "null"
++                  }
++                }
++              },
++              "status": {
++                "const": "error"
++              }
++            },
++            "title": "failure before the command was resolved"
++          }
++        ],
++        "properties": {
++          "command": {
++            "type": [
++              "string",
++              "null"
++            ]
++          },
++          "meta": {
++            "$ref": "#/$defs/ExecutionMeta"
++          },
++          "schema_version": {
++            "const": "1"
++          },
++          "status": {
++            "enum": [
++              "ok",
++              "error"
++            ]
++          },
++          "warnings": {
++            "$ref": "#/$defs/Warnings"
++          }
++        },
++        "required": [
++          "schema_version",
++          "command",
++          "status",
++          "data",
++          "error",
++          "warnings",
++          "meta"
++        ],
++        "title": "node.watch outcome",
++        "type": "object"
++      },
++      "required_configuration": [
++        "MOSTRO_PUBKEY",
++        "RELAYS"
++      ]
++    },
+     {
+       "name": "order.add-invoice",
+       "cli_path": [
+@@ -5380,6 +6035,10 @@
+             "description": "Send this message after reading (1 to 4096 bytes once trimmed); write --message=<TEXT> for a text that starts with '-'",
+             "type": "string"
+           },
++          "message-stdin": {
++            "description": "Read a UTF-8 chat message from standard input until EOF. Requires --yes and non-interactive standard input",
++            "type": "boolean"
++          },
+           "order": {
+             "description": "Id of an order in the local store",
+             "type": "string"
+@@ -14165,6 +14824,8 @@
+         "identity.init",
+         "identity.show",
+         "message.list",
++        "node.info",
++        "node.watch",
+         "order.add-invoice",
+         "order.cancel",
+         "order.chat",
+diff --git a/src/cli.rs b/src/cli.rs
+index 4225f6a..4ceef20 100644
+--- a/src/cli.rs
++++ b/src/cli.rs
+@@ -27,6 +27,7 @@ mod legacy;
+ mod message;
+ mod migrated;
+ mod mine;
++mod node_info;
+ mod order_chat;
+ mod order_new;
+ mod order_take;
+diff --git a/src/cli/command_args.rs b/src/cli/command_args.rs
+index 60a738f..7832e08 100644
+--- a/src/cli/command_args.rs
++++ b/src/cli/command_args.rs
+@@ -47,6 +47,10 @@ pub struct ChatArgs {
+     /// --message=<TEXT> for a text that starts with '-'
+     #[arg(long, value_name = "TEXT")]
+     pub message: Option<String>,
++    /// Read a UTF-8 chat message from standard input until EOF.
++    /// Requires --yes and non-interactive standard input.
++    #[arg(long, conflicts_with = "message", requires = "yes")]
++    pub message_stdin: bool,
+     /// How far back to read, in minutes (1 to 10080, default 10080)
+     #[arg(long, value_name = "MINUTES")]
+     pub since: Option<i64>,
+diff --git a/src/cli/commands.rs b/src/cli/commands.rs
+index 13c856a..8f91603 100644
+--- a/src/cli/commands.rs
++++ b/src/cli/commands.rs
+@@ -21,6 +21,11 @@ pub enum Commands {
+     /// Describe the machine interface offline: commands, inputs, results and
+     /// errors. Needs no node, identity or network
+     Schema,
++    /// Read the public information advertised by the Mostro node
++    Node {
++        #[command(subcommand)]
++        command: NodeCommands,
++    },
+     /// Slashed-bond commands
+     #[command(arg_required_else_help = true)]
+     Bond {
+@@ -349,3 +354,11 @@ pub enum BondCommands {
+     #[command(name = "add-invoice")]
+     AddInvoice(AddBondInvoiceArgs),
+ }
++
++#[derive(Subcommand, Clone)]
++pub enum NodeCommands {
++    /// Read signed node metadata without a local identity
++    Info,
++    /// Wait for a signed public order notification
++    Watch,
++}
+diff --git a/src/cli/legacy.rs b/src/cli/legacy.rs
+index a202a24..b2b4cc8 100644
+--- a/src/cli/legacy.rs
++++ b/src/cli/legacy.rs
+@@ -90,7 +90,9 @@ impl Commands {
+
+             // Order management commands
+             Commands::Order { .. } => unreachable!("public listing runs without a Context"),
+-            Commands::Schema => unreachable!("discovery runs without a Context"),
++            Commands::Schema | Commands::Node { .. } => {
++                unreachable!("public discovery runs without a Context")
++            }
+             Commands::Bond { .. } => unreachable!("bond commands run without a Context"),
+             Commands::Message { .. } => unreachable!("message commands run without a Context"),
+             Commands::Identity { .. } => {
+diff --git a/src/cli/migrated.rs b/src/cli/migrated.rs
+index f4c3897..3c7c5cb 100644
+--- a/src/cli/migrated.rs
++++ b/src/cli/migrated.rs
+@@ -30,6 +30,10 @@ use crate::parse_machine::emit;
+ /// Run `cli.command` if it is a migrated command and return its exit status;
+ /// `None` for every other command.
+ pub(super) async fn run(cli: &Cli, output: OutputMode) -> Option<i32> {
++    if let Some(Commands::Node { .. }) = &cli.command {
++        return Some(super::node_info::dispatch(cli, output).await);
++    }
++
+     // Offline discovery needs no configuration, identity, logger or network.
+     if let Some(Commands::Schema) = &cli.command {
+         let data = offline_discovery();
+diff --git a/src/cli/node_info.rs b/src/cli/node_info.rs
+new file mode 100644
+index 0000000..52b2ce5
+--- /dev/null
++++ b/src/cli/node_info.rs
+@@ -0,0 +1,190 @@
++use chrono::Utc;
++use mostro_core::prelude::NOSTR_INFO_EVENT_KIND;
++use schemars::JsonSchema;
++use serde::Serialize;
++use serde_json::json;
++use std::io::{self, Write};
++
++use super::invocation::OutputMode;
++use super::write::node_lookup;
++use super::Cli;
++use super::commands::{Commands, NodeCommands};
++use crate::msg::{fetch_msg, seven_day_filter, PublicReadConfig, ReadLimits};
++use crate::outcome::{Envelope, ErrorCode, ExecutionMeta, Warnings};
++use crate::parse_machine::emit;
++
++const COMMAND: &str = "node.info";
++
++#[derive(Serialize, JsonSchema)]
++pub(super) struct NodeInfoData {
++    pubkey: String,
++    event_id: String,
++    created_at: u64,
++    tags: std::collections::BTreeMap<String, String>,
++}
++
++#[derive(Serialize, JsonSchema)]
++pub(super) struct NodeWatchData {
++    changed: bool,
++}
++
++async fn read(cli: &Cli) -> Result<NodeInfoData, ErrorCode> {
++    let lookup = node_lookup()?;
++    let config =
++        PublicReadConfig::resolve(cli.mostro_pubkey.as_deref(), cli.relays.as_deref(), &lookup)?;
++
++    let query = seven_day_filter(
++        "info",
++        config.mostro_pubkey(),
++        NOSTR_INFO_EVENT_KIND,
++        Utc::now(),
++    )?;
++
++    let fetched = fetch_msg(&config, query, &ReadLimits::default())
++        .await
++        .map_err(|failure| failure.code())?;
++
++    let event = fetched
++        .events()
++        .iter()
++        .filter(|e| {
++            e.pubkey == config.mostro_pubkey()
++                && e.kind.as_u16() == NOSTR_INFO_EVENT_KIND
++                && e.verify().is_ok()
++        })
++        .max_by(|a, b| {
++            a.created_at
++                .cmp(&b.created_at)
++                .then_with(|| b.id.cmp(&a.id))
++        })
++        .ok_or(ErrorCode::ReadTimeout)?;
++
++    let mut tags = std::collections::BTreeMap::new();
++
++    for tag in event.tags.iter() {
++        let values = tag.as_slice();
++
++        if values.len() < 2 {
++            continue;
++        }
++
++        let name = &values[0];
++
++        if matches!(
++            name.as_str(),
++            "fiat_currencies_accepted"
++                | "protocol_version"
++                | "lnd_networks"
++                | "lnd_node_pubkey"
++                | "network"
++                | "invoice_expiration_window"
++                | "max_final_cltv_expiry_delta"
++                | "maintenance_mode"
++                | "min_order_amount"
++                | "max_order_amount"
++                | "fee"
++                | "pow"
++                | "expiration_hours"
++                | "max_expiration_days"
++        ) {
++            if tags.contains_key(name) {
++                return Err(ErrorCode::InternalError);
++            }
++            tags.insert(name.clone(), values[1].clone());
++        }
++    }
++
++    Ok(NodeInfoData {
++        pubkey: event.pubkey.to_hex(),
++        event_id: event.id.to_hex(),
++        created_at: event.created_at.as_secs(),
++        tags,
++    })
++}
++
++pub(super) async fn run(cli: &Cli, output: OutputMode) -> i32 {
++    let outcome: Envelope<NodeInfoData, ()> = match read(cli).await {
++        Ok(data) => Envelope::ok(COMMAND, data, Warnings::new(), ExecutionMeta::read(None)),
++        Err(code) => Envelope::error(
++            Some(COMMAND),
++            code,
++            Warnings::new(),
++            ExecutionMeta::read(None),
++        ),
++    };
++
++    match output {
++        OutputMode::Json => emit(&outcome, &mut io::stdout().lock(), &mut io::stderr().lock()),
++        OutputMode::Human => {
++            if let Some(data) = outcome.data() {
++                if writeln!(io::stdout().lock(), "{}", json!(data)).is_err() {
++                    return 1;
++                }
++            } else {
++                eprintln!("Node information unavailable");
++            }
++            outcome.exit_code()
++        }
++    }
++}
++
++pub(super) async fn dispatch(cli: &Cli, output: OutputMode) -> i32 {
++
++
++    match &cli.command {
++        Some(Commands::Node {
++            command: NodeCommands::Watch,
++        }) => watch(cli, output).await,
++        _ => run(cli, output).await,
++    }
++}
++
++async fn watch(cli: &Cli, output: OutputMode) -> i32 {
++    let outcome: Envelope<NodeWatchData, ()> = match watch_read(cli).await {
++        Ok(changed) => Envelope::ok(
++            "node.watch",
++            NodeWatchData { changed },
++            Warnings::new(),
++            ExecutionMeta::read(None),
++        ),
++        Err(code) => Envelope::error(
++            Some("node.watch"),
++            code,
++            Warnings::new(),
++            ExecutionMeta::read(None),
++        ),
++    };
++
++    match output {
++        OutputMode::Json => emit(&outcome, &mut io::stdout().lock(), &mut io::stderr().lock()),
++        OutputMode::Human => {
++            if let Some(data) = outcome.data() {
++                if writeln!(io::stdout().lock(), "{}", json!(data)).is_err() {
++                    return 1;
++                }
++            }
++            outcome.exit_code()
++        }
++    }
++}
++
++async fn watch_read(cli: &Cli) -> Result<bool, ErrorCode> {
++    let lookup = match node_lookup() {
++        Ok(value) => value,
++        Err(code) => return Err(code),
++    };
++
++    let config = match PublicReadConfig::resolve(
++        cli.mostro_pubkey.as_deref(),
++        cli.relays.as_deref(),
++        &lookup,
++    ) {
++        Ok(value) => value,
++        Err(code) => return Err(code),
++    };
++
++    let stream = std::env::var("MOSTRO_PUBLIC_STREAM").as_deref() == Ok("1");
++    crate::msg::public_watch::follow(&config, stream, |frame| {
++        writeln!(io::stdout().lock(), "{frame}").map_err(|_| ())
++    }).await
++}
+diff --git a/src/cli/order_chat.rs b/src/cli/order_chat.rs
+index bc3742f..2ef5c9f 100644
+--- a/src/cli/order_chat.rs
++++ b/src/cli/order_chat.rs
+@@ -6,13 +6,15 @@
+ //! read: the message goes to relays, never to the node, mines nothing and waits
+ //! for no reply.
+
++use crate::outcome::chat::MAX_MESSAGE_BYTES;
++use std::io::{self, IsTerminal, Read};
+ use chrono::Utc;
+
+ use super::commands::ChatArgs;
+ use super::invocation::OutputMode;
+ use super::write::{finish, needs_yes, resolve_reader};
+ use super::Cli;
+-use crate::commands::order::chat::{order_chat, ChatOutcome};
++use crate::commands::order::chat::{scoped_chat, ChatOutcome};
+ use crate::msg::ReadLimits;
+ use crate::outcome::chat::{ChatInput, COMMAND};
+ use crate::outcome::{Envelope, ErrorCode, ExecutionMeta, Warnings};
+@@ -30,10 +32,39 @@ pub(super) async fn run(cli: &Cli, args: &ChatArgs, output: OutputMode) -> i32 {
+ }
+
+ async fn outcome(cli: &Cli, args: &ChatArgs, output: OutputMode) -> ChatOutcome {
+-    if args.message.is_some() && needs_yes(output, args.yes) {
++    if (args.message.is_some() || args.message_stdin) && needs_yes(output, args.yes) {
+         return refused(ErrorCode::InvalidArguments);
+     }
+-    let Ok(input) = ChatInput::validate(args.order, args.message.as_deref(), args.since) else {
++
++    let stdin_message = if args.message_stdin {
++
++
++
++        if !args.yes || args.message.is_some() || io::stdin().is_terminal() {
++            return refused(ErrorCode::InvalidArguments);
++        }
++
++        let mut bytes = Vec::new();
++        if io::stdin()
++            .lock()
++            .take((MAX_MESSAGE_BYTES + 1) as u64)
++            .read_to_end(&mut bytes)
++            .is_err()
++            || bytes.len() > MAX_MESSAGE_BYTES
++        {
++            return refused(ErrorCode::InvalidArguments);
++        }
++
++        match String::from_utf8(bytes) {
++            Ok(text) => Some(text),
++            Err(_) => return refused(ErrorCode::InvalidArguments),
++        }
++    } else {
++        None
++    };
++
++    let message = stdin_message.as_deref().or(args.message.as_deref());
++    let Ok(input) = ChatInput::validate(args.order, message, args.since) else {
+         return refused(ErrorCode::InvalidArguments);
+     };
+     let reader = match resolve_reader(cli, false).await {
+@@ -41,7 +72,12 @@ async fn outcome(cli: &Cli, args: &ChatArgs, output: OutputMode) -> ChatOutcome
+         Err(code) => return refused(code),
+     };
+     let limits = ReadLimits::default();
+-    order_chat(&input, &reader.config, &reader.store, &limits, Utc::now()).await
++    let scope = match std::env::var("MOSTRO_CHAT_SCOPE") {
++        Ok(value) => Some(value),
++        Err(std::env::VarError::NotPresent) => None,
++        Err(_) => return refused(ErrorCode::InvalidArguments),
++    };
++    scoped_chat(&input, &reader.config, &reader.store, &limits, Utc::now(), scope.as_deref()).await
+ }
+
+ /// A failure before any relay was contacted: nothing was published.
+diff --git a/src/cli/registry.rs b/src/cli/registry.rs
+index 6bdbecc..cce479f 100644
+--- a/src/cli/registry.rs
++++ b/src/cli/registry.rs
+@@ -64,6 +64,16 @@ pub const REGISTRY: &[CommandEntry] = &[
+         canonical: "order.list",
+         json: JsonSupport::Read,
+     },
++    CommandEntry {
++        path: &["node", "info"],
++        canonical: "node.info",
++        json: JsonSupport::Read,
++    },
++    CommandEntry {
++        path: &["node", "watch"],
++        canonical: "node.watch",
++        json: JsonSupport::Read,
++    },
+     CommandEntry {
+         path: &["schema"],
+         canonical: "schema",
+diff --git a/src/cli/schema.rs b/src/cli/schema.rs
+index a12e3e6..9172950 100644
+--- a/src/cli/schema.rs
++++ b/src/cli/schema.rs
+@@ -148,11 +148,10 @@ fn descriptor(entry: &CommandEntry, schemas: Option<CommandSchemas>) -> CommandD
+ /// modeled, so they are `None` rather than an empty list.
+ fn required_configuration(entry: &CommandEntry) -> Option<Vec<&'static str>> {
+     match entry.canonical {
+-        "order.list" | ORDER_INFO | ORDER_NEW | ORDER_TAKE_SELL | ORDER_TAKE_BUY
+-        | ORDER_ADD_INVOICE | BOND_ADD_INVOICE | ORDER_FIAT_SENT | ORDER_RELEASE | ORDER_CANCEL
+-        | MESSAGE_LIST | ORDER_SYNC | DISPUTE_OPEN | ORDER_RATE | ORDER_CHAT | ORDER_WATCH => {
+-            Some(LISTING_CONFIGURATION.to_vec())
+-        }
++        "node.info" | "node.watch" | "order.list" | ORDER_INFO | ORDER_NEW | ORDER_TAKE_SELL
++        | ORDER_TAKE_BUY | ORDER_ADD_INVOICE | BOND_ADD_INVOICE | ORDER_FIAT_SENT
++        | ORDER_RELEASE | ORDER_CANCEL | MESSAGE_LIST | ORDER_SYNC | DISPUTE_OPEN | ORDER_RATE
++        | ORDER_CHAT | ORDER_WATCH => Some(LISTING_CONFIGURATION.to_vec()),
+         // Local only: the data directory, which has a default, is all they read.
+         SCHEMA_COMMAND | IDENTITY_INIT | IDENTITY_SHOW | ORDER_MINE | CONFIG_SET_COMMAND
+         | CONFIG_SHOW_COMMAND => Some(Vec::new()),
+@@ -256,6 +255,16 @@ const DISCOVERY_ERRORS: [ErrorCode; 2] = [ErrorCode::InvalidArguments, ErrorCode
+ /// build cannot describe yet. `root` is the real Clap grammar.
+ pub fn command_schemas(root: &Command, entry: &CommandEntry) -> Option<CommandSchemas> {
+     let output = match entry.canonical {
++        "node.info" => output_schema::<super::node_info::NodeInfoData, ()>(&OutcomeRules::read(
++            "node.info",
++            &LISTING_ERRORS,
++            false,
++        )),
++        "node.watch" => output_schema::<super::node_info::NodeWatchData, ()>(&OutcomeRules::read(
++            "node.watch",
++            &LISTING_ERRORS,
++            false,
++        )),
+         ORDER_LIST => output_schema::<ListData, Snapshot>(&OutcomeRules::read(
+             ORDER_LIST,
+             &LISTING_ERRORS,
+@@ -535,19 +544,19 @@ mod tests {
+         assert!(!strings(&input["required"]).contains(&"expires-in"));
+     }
+
+-    /// `order chat` (spec 019): its four options, of which only `--order` is
+-    /// required, nothing read from stdin, and the node and relays it needs.
++    /// `order chat`: five options, optional stdin message, and required configuration.
+     #[test]
+-    fn order_chat_input_lists_order_message_since_and_yes() {
++    fn order_chat_input_lists_order_message_stdin_since_and_yes() {
+         let input = input_schema(&Cli::command(), &["order", "chat"]).unwrap();
+         let properties = input["properties"].as_object().unwrap();
+         let names: Vec<&str> = properties.keys().map(String::as_str).collect();
+-        assert_eq!(names, ["message", "order", "since", "yes"]);
++        assert_eq!(names, ["message", "message-stdin", "order", "since", "yes"]);
+         assert_eq!(input["required"], json!(["order"]));
+         for name in ["order", "message", "since"] {
+             assert_eq!(properties[name]["type"], "string", "{name}");
+         }
+         assert_eq!(properties["yes"]["type"], "boolean");
++        assert_eq!(properties["message-stdin"]["type"], "boolean");
+         assert!(properties.values().all(|p| p.get("x-stdin").is_none()));
+         let data = discovery(schemas);
+         let configuration = Some(vec!["MOSTRO_PUBKEY", "RELAYS"]);
+diff --git a/src/msg/mod.rs b/src/msg/mod.rs
+index 17dfde2..bcbe7d7 100644
+--- a/src/msg/mod.rs
++++ b/src/msg/mod.rs
+@@ -61,6 +61,7 @@ pub mod receive_msg;
+ mod reply;
+ mod send_msg;
+ pub mod watch;
++pub(crate) mod public_watch;
+
+ pub use exchange::{exchange, ExchangeFailure, ExchangeLimits, Exchanged, Expect, Outbound};
+ pub use node_info::{Lane, AUTO_POW_CEILING};
+diff --git a/src/msg/public_watch.rs b/src/msg/public_watch.rs
+new file mode 100644
+index 0000000..cc099bb
+--- /dev/null
++++ b/src/msg/public_watch.rs
+@@ -0,0 +1,83 @@
++use futures::StreamExt;
++use mostro_core::prelude::NOSTR_ORDER_EVENT_KIND;
++use nostr_sdk::client::ClientNotification;
++use nostr_sdk::prelude::*;
++use std::time::Duration;
++
++use super::{Session, PublicReadConfig, ReadLimits};
++use crate::outcome::ErrorCode;
++
++pub(crate) async fn follow(
++    config: &PublicReadConfig,
++    stream: bool,
++    mut notify: impl FnMut(&str) -> Result<(), ()>,
++) -> Result<bool, ErrorCode> {
++    let session = Session::live(config, &ReadLimits::default(), Duration::from_secs(3)).await?;
++    let client = &session.client;
++    let filter = Filter::new()
++        .author(config.mostro_pubkey())
++        .kind(Kind::from(NOSTR_ORDER_EVENT_KIND))
++        .limit(0);
++
++    // A dedicated pipe carries only invalidations. Keep the normal JSON
++    // command unchanged when invoked outside the embedded supervisor.
++
++    let duration = if stream { 3600 } else { 20 };
++    let result = tokio::time::timeout(Duration::from_secs(duration), async {
++        let mut notifications = client.notifications();
++        let subscription = SubscriptionId::generate();
++
++        let subscribed = client.subscribe(filter).with_id(subscription.clone()).await;
++
++        if subscribed.map_or(true, |r| r.success.is_empty()) {
++            return Err(());
++        }
++
++        let mut recent = std::collections::VecDeque::with_capacity(512);
++        let mut heartbeat = tokio::time::interval(Duration::from_secs(10));
++        loop {
++            let notification = tokio::select! {
++                _ = heartbeat.tick(), if stream => {
++                    notify("ping")?;
++                    continue;
++                }
++                next = notifications.next() => next,
++            };
++            match notification {
++                Some(ClientNotification::Event {
++                    subscription_id,
++                    event,
++                    ..
++                }) => {
++                    if subscription_id == subscription
++                        && event.pubkey == config.mostro_pubkey()
++                        && event.kind.as_u16() == NOSTR_ORDER_EVENT_KIND
++                        && event.verify().is_ok()
++                    {
++                        if !stream {
++                            return Ok(true);
++                        }
++                        if !recent.contains(&event.id) {
++                            if recent.len() == 512 {
++                                recent.pop_front();
++                            }
++                            recent.push_back(event.id);
++                            notify("changed")?;
++                        }
++                    }
++                }
++                Some(_) => {}
++                None => return Err(()),
++            }
++        }
++    })
++    .await;
++
++    let changed = match result {
++        Ok(Ok(value)) => value,
++        Err(_) => false,
++        Ok(Err(_)) => return Err(ErrorCode::RelayReadFailed),
++    };
++
++    Ok(changed)
++}
+diff --git a/tests/cli_functions.rs b/tests/cli_functions.rs
+index 258a2ab..13e7b57 100644
+--- a/tests/cli_functions.rs
++++ b/tests/cli_functions.rs
+@@ -1079,8 +1079,10 @@ mod registry {
+
+     /// Canonical names approved on 2026-10-22, in subcommand order. T030
+     /// replaced `listorders` with `order list`, keeping `order.list`.
+-    const APPROVED: [(&[&str], &str); 42] = [
++    const APPROVED: [(&[&str], &str); 44] = [
+         (&["order", "list"], "order.list"),
++        (&["node", "info"], "node.info"),
++        (&["node", "watch"], "node.watch"),
+         (&["schema"], "schema"),
+         (&["message", "list"], "message.list"),
+         (&["getdmuser"], "chat.history"),
+@@ -1183,7 +1185,7 @@ mod registry {
+             match entry.canonical {
+                 "order.list" | "schema" | "message.list" | "order.sync" | "identity.init"
+                 | "identity.show" | "order.mine" | "config.set" | "config.show" | "order.chat"
+-                | "order.watch" => {
++                | "order.watch" | "node.info" | "node.watch" => {
+                     assert_eq!(entry.json, JsonSupport::Read);
+                     assert_eq!(entry.stages::<()>(), ExecutionMeta::read(None));
+                 }
+@@ -1260,6 +1262,8 @@ mod registry {
+             machine,
+             [
+                 "order.list",
++                "node.info",
++                "node.watch",
+                 "schema",
+                 "message.list",
+                 "order.info",
+diff --git a/tests/integration_tests.rs b/tests/integration_tests.rs
+index 07e160a..d401735 100644
+--- a/tests/integration_tests.rs
++++ b/tests/integration_tests.rs
+@@ -704,6 +704,8 @@ mod schema_fixtures {
+                 "identity.init",
+                 "identity.show",
+                 "message.list",
++                "node.info",
++                "node.watch",
+                 "order.add-invoice",
+                 "order.cancel",
+                 "order.chat",
+@@ -4580,6 +4582,7 @@ mod source_boundaries {
+                 ("msg/exchange.rs", 1),
+                 ("msg/receive_msg.rs", 1),
+                 ("msg/watch.rs", 1),
++                ("msg/public_watch.rs", 1),
+                 ("util/messaging.rs", 1),
+             ],
+         ),
+diff --git a/tests/order_list_process.rs b/tests/order_list_process.rs
+index 7fab083..acf4713 100644
+--- a/tests/order_list_process.rs
++++ b/tests/order_list_process.rs
+@@ -1908,8 +1908,8 @@ async fn every_legacy_command_rejects_json_before_any_effect() {
+         .collect();
+     assert_eq!(
+         legacy.len(),
+-        REGISTRY.len() - 22,
+-        "only order.list, schema, message.list, order.info, order.new, the two takes, the two invoices, the three trade steps, order sync, the two identity commands, order mine, order rate, dispute open, the two config commands, order chat and order watch are machine-capable"
++        REGISTRY.len() - 24,
++        "only node.info, node.watch, order.list, schema, message.list, order.info, order.new, the two takes, the two invoices, the three trade steps, order sync, the two identity commands, order mine, order rate, dispute open, the two config commands, order chat and order watch are machine-capable"
+     );
+     for entry in legacy {
+         let mut args = vec!["--output".to_string(), "json".to_string()];
+diff --git a/tests/order_watch_process.rs b/tests/order_watch_process.rs
+index 80f5105..7214fed 100644
+--- a/tests/order_watch_process.rs
++++ b/tests/order_watch_process.rs
+@@ -1310,6 +1310,60 @@ mod binary {
+         Desk::new(Role::Taker, true, &[]).await
+     }
+
++    #[tokio::test]
++    async fn embedded_stream_signals_replay_and_live_chat_without_content() {
++        let (chat, node) = (Chat::new(), Keys::generate());
++        let replay = mail(&node, &chat.trade, now() - 10, "private replay").await;
++        let desk = Desk::with(Role::Taker, true, chat, node, &[&replay]).await;
++        let mut child = command(&desk, &["--output", "json"], &["--since", "1", "--timeout", "600"])
++            .env("MOSTRO_PRIVATE_STREAM", "1")
++            .kill_on_drop(true)
++            .spawn().unwrap();
++        let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
++        assert_eq!(timeout(WATCHDOG, lines.next_line()).await.unwrap().unwrap().as_deref(), Some("changed"));
++        let start = tokio::time::Instant::now();
++        desk.publish(desk.line(&desk.chat.them, "private chat", now()), QUIET);
++        assert_eq!(timeout(WATCHDOG, lines.next_line()).await.unwrap().unwrap().as_deref(), Some("changed"));
++        eprintln!("loopback chat including scheduled delay: {:?}", start.elapsed());
++        drop(lines);
++        timeout(WATCHDOG, child.wait()).await.unwrap().unwrap();
++    }
++
++    #[tokio::test]
++    async fn embedded_structured_stream() {
++        let desk = quiet_desk().await;
++        let mut child = command(&desk, &["--output", "json"], &["--since", "1", "--timeout", "600"])
++            .env("MOSTRO_PRIVATE_STREAM", "2")
++            .kill_on_drop(true).spawn().unwrap();
++        let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
++        let ready = timeout(WATCHDOG, lines.next_line()).await.unwrap().unwrap().unwrap();
++        let frame: serde_json::Value = serde_json::from_str(&ready).unwrap();
++        assert_eq!(frame["trade"], desk.chat.trade.public_key().to_hex());
++        assert_eq!(frame["node"], desk.node.public_key().to_hex());
++        let bench = std::env::var("MOSTRO_QT_BENCH").as_deref() == Ok("1");
++        if bench { println!("READY {ready}"); }
++        for i in 0..if bench { 100 } else { 4 } {
++            let event = if i % 2 == 0 {
++                desk.line(&desk.chat.them, &format!("lab {i}"), now())
++            } else {
++                desk.mail(&mail_text(ORDER, &format!("not-forwarded {i}")), now()).await
++            };
++            let start = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
++            desk.publish(event, Duration::ZERO);
++            let line = timeout(WATCHDOG, lines.next_line()).await.unwrap().unwrap().unwrap();
++            let frame: serde_json::Value = serde_json::from_str(&line).unwrap();
++            assert_eq!(frame["order"], ORDER.to_string());
++            assert!(!line.contains("not-forwarded"));
++            assert_eq!(frame[if i % 2 == 0 { "chat" } else { "events" }].as_array().unwrap().len(), 1);
++            if bench {
++                println!("SAMPLE {start} {line}");
++                tokio::time::sleep(Duration::from_millis(120)).await;
++            }
++        }
++        drop(lines);
++        timeout(WATCHDOG, child.wait()).await.unwrap().unwrap();
++    }
++
+     #[tokio::test]
+     async fn human_streams_until_the_trade_ends() {
+         let base = now();
+diff --git a/src/cli/order_watch.rs b/src/cli/order_watch.rs
+index 705ce52..83a9e70 100644
+--- a/src/cli/order_watch.rs
++++ b/src/cli/order_watch.rs
+@@ -39,6 +39,11 @@ const GONE_POLL: std::time::Duration = std::time::Duration::from_millis(250);
+ 
+ /// Run `order watch` and return its exit status.
+ pub(super) async fn run(cli: &Cli, args: &WatchArgs, output: OutputMode) -> i32 {
++    if matches!(std::env::var("MOSTRO_PRIVATE_STREAM").as_deref(), Ok("1" | "2")) {
++        let mut out = io::stdout();
++        let (watched, written) = watch(cli, args, &mut out).await;
++        return if written { watched.outcome.exit_code() } else { RUNTIME_ERROR_EXIT };
++    }
+     match output {
+         OutputMode::Json => json(cli, args).await,
+         OutputMode::Human => human(cli, args).await,
+@@ -124,7 +129,45 @@ async fn watch(cli: &Cli, args: &WatchArgs, out: &mut impl Write) -> (Watched, b
+         .start_cursor(u64::try_from(now.timestamp()).unwrap_or(0))
+         .since();
+     let (mut first, mut known, mut written) = (true, false, true);
++    let stream = std::env::var("MOSTRO_PRIVATE_STREAM").as_deref() == Ok("1");
++    let structured = std::env::var("MOSTRO_PRIVATE_STREAM").as_deref() == Ok("2");
++    let trade = if structured {
++        match reader.store.order_keys(args.order).await {
++            Ok(Some(keys)) => keys.public_key().to_hex(),
++            _ => return (refused(ErrorCode::OrderUnknown), true),
++        }
++    } else {
++        String::new()
++    };
+     let mut sink = |data: &WatchData| {
++        if structured {
++            if data.order_id() != args.order.to_string()
++                || data.messages().iter().any(|m| m.trade_pubkey() != trade
++                    || m.order_id() != Some(data.order_id()))
++            {
++                written = false;
++                return false;
++            }
++            // Only verified chat records and event IDs cross the pipe.
++            // Never forward daemon payloads (including invoices).
++            let frame = serde_json::json!({
++                "v": 2, "order": data.order_id(), "trade": trade,
++                "node": reader.config.mostro_pubkey().to_hex(),
++                "peer": data.counterparty_pubkey(), "chat": data.chat(),
++                "events": data.messages().iter().map(|m| m.event_id()).collect::<Vec<_>>(),
++                "gap": data.truncated(), "ended": data.ended()
++            });
++            written = writeln!(out, "{frame}").and_then(|_| out.flush()).is_ok();
++            return written;
++        }
++        if stream {
++            if data.order_id() != args.order.to_string() {
++                written = false;
++            } else if !data.messages().is_empty() || !data.chat().is_empty() || data.truncated() || data.ended() {
++                written = writeln!(out, "changed").and_then(|_| out.flush()).is_ok();
++            }
++            return written;
++        }
+         let peer = data.counterparty_pubkey().is_some();
+         let shown = if first {
+             Shown::First { since }
+@@ -144,7 +187,11 @@ async fn watch(cli: &Cli, args: &WatchArgs, out: &mut impl Write) -> (Watched, b
+         stdout_gone().await;
+         gone.set(true);
+     });
+-    let follow = Follow::UntilEnd(&mut sink, reader_gone);
++    let follow = if structured {
++        Follow::UntilDeadline(&mut sink, reader_gone)
++    } else {
++        Follow::UntilEnd(&mut sink, reader_gone)
++    };
+     let watched = order_watch(&input, config, store, &limits, now, follow).await;
+     (watched, written && !gone.get())
+ }
+diff --git a/src/commands/order/watch.rs b/src/commands/order/watch.rs
+index 521f27d..d4f7ec7 100644
+--- a/src/commands/order/watch.rs
++++ b/src/commands/order/watch.rs
+@@ -56,6 +56,8 @@ pub enum Follow<'a> {
+     /// could not write the update, which stops the watch; so does the
+     /// [`Gone`] future, once the first update is written.
+     UntilEnd(&'a mut dyn FnMut(&WatchData) -> bool, Gone<'a>),
++    /// Keep following authenticated chat after the trade ends.
++    UntilDeadline(&'a mut dyn FnMut(&WatchData) -> bool, Gone<'a>),
+ }
+ 
+ /// Resolves when the sink's reader went away while the watch waits, so an
+@@ -172,10 +174,14 @@ async fn follow_until(
+     deadline: Option<Instant>,
+     follow: Follow<'_>,
+ ) -> Result<(WatchData, Option<String>), ErrorCode> {
+-    let Follow::UntilEnd(sink, mut gone) = follow else {
+-        let batch = next_update(run, watch, deadline).await?;
+-        let batch = with_rate(run, watch, batch, deadline).await?;
+-        return Ok(run.update(watch, batch));
++    let (sink, mut gone, stop_at_end) = match follow {
++        Follow::UntilEnd(sink, gone) => (sink, gone, true),
++        Follow::UntilDeadline(sink, gone) => (sink, gone, false),
++        Follow::FirstChange => {
++            let batch = next_update(run, watch, deadline).await?;
++            let batch = with_rate(run, watch, batch, deadline).await?;
++            return Ok(run.update(watch, batch));
++        }
+     };
+     // The first update at once: the replay, even when it is empty.
+     let mut wait = Some(Instant::now());
+@@ -196,7 +202,7 @@ async fn follow_until(
+         let (data, ended_by) = run.update(watch, batch);
+         let could_not_write = (first || !empty) && !sink(&data);
+         // After the first update, an empty batch means the deadline passed.
+-        if could_not_write || data.ended() || (empty && !first) {
++        if could_not_write || (data.ended() && stop_at_end) || (empty && !first) {
+             return Ok((data, ended_by));
+         }
+         last = Some((data, ended_by));
+diff --git a/src/commands/order/chat.rs b/src/commands/order/chat.rs
+index 4f7909a..cddde12 100644
+--- a/src/commands/order/chat.rs
++++ b/src/commands/order/chat.rs
+@@ -80,7 +80,19 @@ pub async fn order_chat(
+     limits: &ReadLimits,
+     now: DateTime<Utc>,
+ ) -> ChatOutcome {
+-    let mut read = match read(input, config, store, limits, now).await {
++    scoped_chat(input, config, store, limits, now, None).await
++}
++
++/// Bind an Electrum send to the verified order, trade key and peer.
++pub async fn scoped_chat(
++    input: &ChatInput,
++    config: &PublicReadConfig,
++    store: &Store,
++    limits: &ReadLimits,
++    now: DateTime<Utc>,
++    scope: Option<&str>,
++) -> ChatOutcome {
++    let mut read = match read(input, config, store, limits, now, scope).await {
+         Ok(read) => read,
+         Err((code, warnings)) => return unsent(code, warnings),
+     };
+@@ -115,6 +127,7 @@ async fn read(
+     store: &Store,
+     limits: &ReadLimits,
+     now: DateTime<Utc>,
++    scope: Option<&str>,
+ ) -> Result<Read, (ErrorCode, Warnings)> {
+     let order = input.order();
+     let trade = match store.order_keys(order).await {
+@@ -128,6 +141,28 @@ async fn read(
+         .await
+         .map_err(|failure| (failure.code(), failure.warnings().clone()))?;
+     let (peer, mut warnings) = (found.key(), found.warnings().clone());
++    // Electrum supplies the verified snapshot scope via the isolated child
++    // environment. Refuse a changed attempt or peer before publication.
++    if input.message().is_some() {
++        if let Some(scope) = scope {
++            let expected = format!("{order}:{}:{}", trade.public_key().to_hex(), peer.to_hex());
++            if scope != expected {
++                return Err((ErrorCode::OrderUnknown, warnings));
++            }
++            // The private stream and background poll already fetch history.
++            return Ok(Read {
++                order,
++                trade,
++                peer,
++                conversation: Conversation {
++                    lines: Vec::new(),
++                    truncated: false,
++                    warnings: Warnings::new(),
++                },
++                warnings,
++            });
++        }
++    }
+     let window = input.since_minutes().unsigned_abs() * 60;
+     let since = Timestamp::from(seconds.saturating_sub(window));
+     let conversation = match read_chat(config, &trade, &peer, since, now, limits).await {
+diff --git a/tests/order_chat_process.rs b/tests/order_chat_process.rs
+index badb8d2..0f614fd 100644
+--- a/tests/order_chat_process.rs
++++ b/tests/order_chat_process.rs
+@@ -804,6 +804,33 @@ mod operation {
+         assert_eq!(result(&outcome), failed("store_unreadable"));
+     }
+
++    #[tokio::test]
++    async fn scoped_publication_checks_trade_and_peer_before_sending() {
++        let room = Room::new().await;
++        room.store_them().await;
++        let relay = room.relay(vec![]).await;
++        let input = ChatInput::validate(ORDER, Some("scope fixture"), None).unwrap();
++        let config = room.config(&relay.url);
++        let ours = room.trade.public_key().to_hex();
++        let peer = room.them.public_key().to_hex();
++        let start = std::time::Instant::now();
++        for (binding, status) in [
++            (format!("{ORDER}:{peer}:{peer}"), "error"),
++            (format!("{ORDER}:{ours}:{ours}"), "error"),
++            (format!("{UNKNOWN}:{ours}:{peer}"), "error"),
++            (format!("{ORDER}:{ours}:{peer}"), "ok"),
++        ] {
++            let outcome = mostro_client::commands::order::chat::scoped_chat(
++                &input, &config, &room.store, &limits(), Utc::now(), Some(&binding),
++            ).await;
++            assert_eq!(serde_json::to_value(outcome).unwrap()["status"], status);
++        }
++        let again = chat(&room, ORDER, None, &relay.url).await;
++        assert_eq!(again["data"]["messages"].as_array().unwrap().len(), 1);
++        println!("loopback scoped send and read: {:?}", start.elapsed());
++        assert_eq!(room.envelopes(&relay.url).await, 1);
++    }
++
+     #[tokio::test]
+     async fn sending_publishes_and_keeps_sent_apart_from_messages() {
+         let room = Room::new().await;

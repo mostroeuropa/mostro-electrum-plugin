@@ -1,0 +1,6 @@
+{
+  "network": "testnet4",
+  "pubkey": "b4f15357d9825f812ce55644be74f59ef18279d5bcc8bfe1d89a0576865cdce6",
+  "relays": "wss://relay-dev.shadowbip.com",
+  "sha256": "@CLI_SHA256@"
+}

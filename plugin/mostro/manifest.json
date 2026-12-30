@@ -1,0 +1,10 @@
+{
+  "name": "mostro",
+  "fullname": "Mostro for Electrum",
+  "description": "Mostro P2P trading for Mainnet and Testnet4. Experimental, manual confirmation required.",
+  "author": "MostroEuropa",
+  "version": "0.0.4b3",
+  "available_for": ["qt"],
+  "min_electrum_version": "4.8.1",
+  "max_electrum_version": "4.9.0"
+}
