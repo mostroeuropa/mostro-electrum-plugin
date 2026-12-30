@@ -1,6 +1,6 @@
 # Mostro Electrum 0.0.4b3 · Note di collaudo
 
-Build locale da b2 60afa91 per Linux x86-64, Electrum Qt 4.8.1 e 4.9.0. Richiede memfd con seal, /dev/shm su tmpfs, swap disattivata e AES-GCM. Il test iniziale va svolto su Testnet4 con wallet dedicati. Nessuna autorizzazione al rilascio pubblico o all'uso di fondi reali.
+Build locale da b2 60afa91 per Linux x86-64, Electrum Qt 4.8.1 e 4.9.0. Richiede memfd con seal, /dev/shm su tmpfs, swap disattivata e AES-GCM. Il test iniziale va svolto su Testnet4 con wallet dedicati. Beta pubblica sperimentale. I trade Mainnet non sono ancora collaudati.
 
 ## Novità
 
@@ -10,7 +10,7 @@ Build locale da b2 60afa91 per Linux x86-64, Electrum Qt 4.8.1 e 4.9.0. Richiede
 - Per i nodi pubblici occorrono protocollo 2, rete lnd_networks esplicita, chiave LND, fee, limiti e finestra invoice. Una rete generica testnet non identifica Testnet4. Il limite CLTV pubblicato nei metadata firmati ha precedenza. Se assente, il limite è sconosciuto e il plugin utilizza l'invoice nativa Electrum, che il daemon potrebbe rifiutare. La gestione CLTV è automatica e non richiede configurazione utente. Electrum genera normalmente invoice con CLTV 147. Non vengono ridotte le protezioni native del wallet. Il preset storico DEV conserva la policy locale.
 - Advanced conserva l'ultimo errore operativo nella sessione. Il file .diagnostics accanto al vault conserva timestamp e fasi della richiesta invoice. Se resta Prepared, confrontare review, prepared, validated, publishing e acknowledged con eventuali errori prima di riconciliare. Non cancellare journal o richieste Electrum. I dati precedenti alla b3 non permettono di attribuire una causa certa al caso da 8 EUR.
 
-## Aggiornamento Buyer e Seller Testnet4
+## Procedura riservata agli sviluppatori: aggiornamento Buyer e Seller Testnet4
 
 1. Chiudere entrambe le istanze dopo aver verificato che non ci siano azioni in corso. Fare un backup separato e protetto di ciascun profilo completo, inclusi wallet, configurazione, plugin, policy, vault e file .payments. Conservare percorsi e nomi originali. Non scambiare i due profili.
 2. Verificare lo SHA256 dello ZIP con un digest indipendente. Per ciascun profilo sostituire solo il plugin b2 con lo ZIP b3 tramite il gestore plugin di Electrum, eliminando eventuali copie duplicate del plugin. Autorizzare tramite Electrum.
@@ -20,4 +20,4 @@ Build locale da b2 60afa91 per Linux x86-64, Electrum Qt 4.8.1 e 4.9.0. Richiede
 
 ## Limiti
 
-La chiave ufficiale MostroEuropa non è stata verificata. Mainnet parte con campo vuoto. Non utilizzare chiavi dedotte dal nome del nodo. Restano da verificare su sistemi reali i due profili, i parametri del daemon, le latenze tra client e i flussi finanziari. Nessun aggiornamento automatico.
+La chiave ufficiale MostroEuropa è inclusa come default Mainnet per i nuovi profili. Non utilizzare chiavi dedotte dal nome del nodo. BUY e SELL sono stati collaudati su Testnet4. Restano da verificare i trade Mainnet e il recupero completo delle invoice rifiutate. Aggiornamenti manuali. Aggiornamento automatico previsto in una versione futura.
