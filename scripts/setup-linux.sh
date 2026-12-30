@@ -40,7 +40,13 @@ if [[ ! -x ev/bin/python ]]; then python3 -m venv ev; fi
 ELECTRUM_ECC_DONT_COMPILE=1 ev/bin/python -m pip install -q -r "$root/tests/requirements.txt"
 ev/bin/python -m pip check
 if [[ ! -x ev481/bin/python ]]; then python3 -m venv ev481; fi
-ELECTRUM_ECC_DONT_COMPILE=1 ev481/bin/python -m pip install -q -r e481/contrib/requirements/requirements.txt -r "$root/tests/requirements-481.txt"
+# Override vulnerable upstream dnspython only in the test environment.
+(
+  req=$(mktemp)
+  trap 'rm -f "$req"' EXIT
+  grep -v '^dnspython[<>=]' e481/contrib/requirements/requirements.txt > "$req"
+  ELECTRUM_ECC_DONT_COMPILE=1 ev481/bin/python -m pip install -q -r "$req" -r "$root/tests/requirements-481.txt"
+)
 ev481/bin/python -m pip check
 if [[ ! -f electrum_ecc-0.0.8.tar.gz ]]; then
   ev/bin/python -m pip download -q --no-deps --no-binary electrum-ecc electrum-ecc==0.0.8
