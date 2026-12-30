@@ -43,21 +43,9 @@ jobs:
           fi
           cat "$RUNNER_TEMP/check.log"
           echo "::notice::$(cat dist/mostro-electrum-0.0.4b3.zip.sha256)"
-      - name: Build verified read-only checkpoint
-        uses: actions/checkout@v6
-        with:
-          ref: 59c44b838d54420cc836f9d81fcc1ac3fa967468
-          path: checkpoint
-          persist-credentials: false
-      - run: |
-          python checkpoint/scripts/build.py
-          (cd checkpoint/dist && echo 'eaa3e8643f0874c29e48a6d5a132f9b7ccbd819d07ca22a61cfa9f419385c2c9  mostro-electrum-0.0.2.zip' | sha256sum -c -)
+      - name: Collect beta documentation
+        run: |
           cp config/mostro-testnet4.json.in docs/rocky9.md docs/trade.md docs/chat.md docs/verification.md docs/realtime-a10.md docs/beta-b1.md docs/beta-b3.md dist/
-      - uses: actions/upload-artifact@v6
-        with:
-          name: mostro-electrum-0.0.2
-          path: checkpoint/dist/mostro-electrum-0.0.2.zip*
-          if-no-files-found: error
       - uses: actions/upload-artifact@v6
         with:
           name: mostro-electrum-0.0.4b3
